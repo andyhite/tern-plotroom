@@ -223,7 +223,7 @@ local function decorate(state: State, kind: string, item: any, row: { [string]: 
 	end
 	local st = engine.status(state, kind, item)
 	if st and st.snoozed then
-		table.insert(extra, { text = "Snoozed", tone = "muted", title = "Snoozed until " .. os.date("%a %H:%M", st.snoozeUntil or 0) })
+		table.insert(extra, { text = "Snoozed", tone = "muted", title = "Snoozed until " .. triage.when(st.snoozeUntil or 0, os.time()) })
 	elseif st and st.fresh == "new" then
 		table.insert(extra, { text = "New", tone = "accent", title = "Not marked seen yet" })
 	elseif st and st.fresh == "changed" then
@@ -956,7 +956,7 @@ local function previewControls(state: State, item: any): Node?
 	local st = if state.snap then engine.status(state, state.snap.kind, item) else nil
 	if st and st.snoozed then
 		-- Snooze until tomorrow on a snoozed item ends its snooze (engine.mark), so its key is this button's.
-		table.insert(rows, button("Snoozed until " .. os.date("%a %H:%M", st.snoozeUntil) .. " · Unsnooze", { key = "unsnooze", icon = "x", keys = keys.caps(map, "snooze"), aria = "End the snooze of " .. item.key, actions = { click = "unsnooze" } }))
+		table.insert(rows, button("Snoozed until " .. triage.when(st.snoozeUntil, os.time()) .. " · Unsnooze", { key = "unsnooze", icon = "x", keys = keys.caps(map, "snooze"), aria = "End the snooze of " .. item.key, actions = { click = "unsnooze" } }))
 	end
 	if #rows > 0 then
 		return buttonRow("controls", rows)
@@ -1848,7 +1848,7 @@ local function nowPreview(state: State): { Node }
 				{ k = "Reason", v = if report and agent.reason then { ui.span(printable(agent.reason)) } else nil },
 				{ k = "Blocker", v = if report and agent.blocker then { ui.span(printable(agent.blocker), "error") } else nil },
 				{ k = "Last message", v = if agent and agent.last then { ui.span(printable(agent.last)) } else nil },
-				{ k = "Snoozed", v = if snoozeEnd then { ui.span("Until " .. os.date("%a %H:%M", snoozeEnd), "muted") } else nil },
+				{ k = "Snoozed", v = if snoozeEnd then { ui.span("Until " .. triage.when(snoozeEnd, os.time()), "muted") } else nil },
 			}),
 		}),
 	})

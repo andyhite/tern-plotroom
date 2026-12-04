@@ -247,10 +247,29 @@ function M.unsnooze(store: Store, key: string)
 	end
 end
 
--- Local 08:00 of the next calendar day (os.time normalises day overflow).
-function M.tomorrow(now: number): number
+-- The snoozes Commands offers, by queue action id: each wakes at 08:00 local, `days` days or `months` months on.
+M.SNOOZES = {
+	snooze = { days = 1, months = 0 },
+	["snooze-week"] = { days = 7, months = 0 },
+	["snooze-month"] = { days = 0, months = 1 },
+} :: { [string]: { days: number, months: number } }
+
+-- Local 08:00 `days` days and `months` months after `now`'s day (os.time normalises day overflow). A month on from the
+-- 31st lands on the target month's last day, not in the month after it.
+function M.later(now: number, days: number, months: number): number
 	local d = os.date("*t", now) :: any
-	return os.time({ year = d.year, month = d.month, day = d.day + 1, hour = 8, min = 0, sec = 0 })
+	local last = (os.date("*t", os.time({ year = d.year, month = d.month + months + 1, day = 0, hour = 12 })) :: any).day
+	return os.time({ year = d.year, month = d.month + months, day = math.min(d.day, last) + days, hour = 8, min = 0, sec = 0 })
+end
+
+-- Local 08:00 of the next calendar day.
+function M.tomorrow(now: number): number
+	return M.later(now, 1, 0)
+end
+
+-- When a snooze ends, as the UI says it: the weekday and time within the coming week, the date too past it.
+function M.when(at: number, now: number): string
+	return os.date(if at - now < 6 * 86400 then "%a %H:%M" else "%a %d %b %H:%M", at)
 end
 
 return M

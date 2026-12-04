@@ -2390,7 +2390,7 @@ end
 -- Refresh, the scopes, Settings and the shortcut list. Next in Now is offered everywhere.
 function M.paletteActions(state: State): { QueueAction }
 	local map = keys.load()
-	local labels: { [string]: string } = { unpin = "Unpin", seenall = "Mark all seen" }
+	local labels: { [string]: string } = { unpin = "Unpin", seenall = "Mark all seen", ["snooze-week"] = "Snooze for a week", ["snooze-month"] = "Snooze for a month" }
 	for _, a in keys.ACTIONS do
 		labels[a.id] = a.label
 	end
@@ -2439,6 +2439,8 @@ function M.paletteActions(state: State): { QueueAction }
 		end
 		add("seen", "Triage")
 		add("snooze", "Triage")
+		add("snooze-week", "Triage")
+		add("snooze-month", "Triage")
 		if #engine.unseenShown(state, true) > 0 then
 			add("seenall", "Triage")
 		end

@@ -2594,6 +2594,26 @@ case("triage.tomorrow: across a DST change it wakes once, at 08:00 of the new lo
 	eq(triage.tomorrow(utc(2026, 11, 1, 9, 30)), utc(2026, 11, 2, 16, 0), "and the repeated 01:30, now PST, wakes at the same moment")
 end)
 
+case("triage.later: a month on from the 31st lands on the shorter month's last day, at 08:00 local", function(w: World)
+	local triage = w.load("triage") :: Triage
+	eq(triage.later(utc(2026, 1, 31, 12, 0), 0, 1), utc(2026, 2, 28, 8, 0), "31 January wakes on 28 February")
+	eq(triage.later(utc(2026, 12, 15, 12, 0), 0, 1), utc(2027, 1, 15, 8, 0), "December wakes in January of the next year")
+	eq(triage.later(utc(2026, 12, 28, 12, 0), 7, 0), utc(2027, 1, 4, 8, 0), "a week on crosses the year")
+end)
+
+case("host triage: Commands' Snooze for a week and for a month hide the item until 08:00 then and say the date; on a snoozed item they move its end", function(w: World)
+	hostScene(w, 3)
+	local b = openQueue(w)
+	b.event({ ev = "action", id = "layer.queue", act = "queue", value = "snooze-week" })
+	eq(w.kv.get("triage").items["o/r#1"].snoozeUntil, utc(2026, 10, 19, 8, 0), "Monday 12 October at 12:00 snoozes until 08:00 a week on")
+	eq(w.toasts[#w.toasts].text, "Snoozed until Mon 19 Oct 08:00, or until it changes", "past the coming week the toast names the date")
+	same(listed(b), { "no_2fr_232", "no_2fr_233" }, "the snoozed row leaves the list")
+	b.typeText("Z")
+	b.event({ ev = "select", id = "layer.queue", item = "no_2fr_231" })
+	b.event({ ev = "action", id = "layer.queue", act = "queue", value = "snooze-month" })
+	eq(w.kv.get("triage").items["o/r#1"].snoozeUntil, utc(2026, 11, 12, 8, 0), "a month on a snoozed item moves its end, not ends it")
+end)
+
 case("host triage: z in a zone east of UTC snoozes until 08:00 local tomorrow and says 08:00", function(w: World)
 	w.setZone(fixedZone(9))
 	hostScene(w, 3)

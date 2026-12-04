@@ -191,7 +191,7 @@ local function runQueueAction(state: State, act: string): boolean
 		return engine.openGit(state)
 	elseif string.sub(act, 1, 5) == "copy-" then
 		return requests.copy(state, act)
-	elseif act == "seen" or act == "snooze" then
+	elseif act == "seen" or act == "snooze" or act == "snooze-week" or act == "snooze-month" then
 		engine.mark(state, act)
 	elseif act == "seenall" then
 		engine.markAllSeen(state)

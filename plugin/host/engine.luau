@@ -992,7 +992,7 @@ function M.triageChanged(state: State)
 	end
 end
 
--- `act` ("seen" | "snooze" | "unsnooze") on the selected item, saved to the triage store at once (the store is reread
+-- `act` ("seen", a triage.SNOOZES id, or "unsnooze") on the selected item, saved to the triage store at once (the store is reread
 -- first and never overwritten when unreadable). The cursor moves to the neighbour when the item leaves the list.
 -- Nothing while Now, Worktrees or Agents is shown: the view's selection behind them is not the row the user sees.
 function M.mark(state: State, act: string)
@@ -1005,17 +1005,15 @@ function M.mark(state: State, act: string)
 		return state.cx:toast("error", "Not saved", state.triageProblem or "The saved triage state could not be read.")
 	end
 	local now = os.time()
-	local until_ = triage.tomorrow(now)
+	local span: { days: number, months: number }? = triage.SNOOZES[act]
+	local until_ = if span then triage.later(now, span.days, span.months) else 0
 	if act == "seen" then
 		triage.markSeen(store, snap.kind, item, now)
-	elseif act == "snooze" then
-		local st = triage.status(store, snap.kind, item, now)
-		if st.snoozed then
-			act = "unsnooze" -- snoozing a snoozed item ends the snooze
-			triage.unsnooze(store, item.key)
-		else
-			triage.snooze(store, snap.kind, item, until_, now)
-		end
+	elseif act == "snooze" and triage.status(store, snap.kind, item, now).snoozed then
+		act, span = "unsnooze", nil -- Snooze until tomorrow on a snoozed item ends the snooze; a longer one moves its end
+		triage.unsnooze(store, item.key)
+	elseif span then
+		triage.snooze(store, snap.kind, item, until_, now)
 	elseif act == "unsnooze" then
 		triage.unsnooze(store, item.key)
 	else
@@ -1027,7 +1025,7 @@ function M.mark(state: State, act: string)
 		return state.cx:toast("error", "Not saved", err)
 	end
 	M.triageChanged(state) -- an item that left the list hands the selection to the row that took its place (ensureCursor)
-	state.cx:toast("success", if act == "seen" then "Marked seen" elseif act == "snooze" then "Snoozed until " .. os.date("%a %H:%M", until_) .. ", or until it changes" else "Snooze ended", item.key)
+	state.cx:toast("success", if act == "seen" then "Marked seen" elseif span then "Snoozed until " .. triage.when(until_, now) .. ", or until it changes" else "Snooze ended", item.key)
 end
 
 -- The items the list shows now (the view's, after the search and with snoozed ones left out unless shown) that are New
