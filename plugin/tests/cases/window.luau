@@ -1001,7 +1001,7 @@ windowCase("window: Tern's palette lists only Open, Open item by URL and Message
 	same(w.palette(), { "agent-message-selection", "open", "open-url" }, "and the same from any other pane")
 end)
 
-windowCase("window: every Tern palette command sits under the Plotroom group with no Plotroom prefix, and the cross-pane jumps have default keys", function(w: World)
+windowCase("window: every Tern palette command sits under the Plotroom group with Plotroom in its title, and the cross-pane jumps have default keys", function(w: World)
 	w.load("window")
 	local ids = { "open", "focus", "now", "agents-waiting", "open-selected", "worktree-selected", "goto-selected", "agent-selected" }
 	for _, c in (w.load("flows") :: any).COMMANDS do
@@ -1011,9 +1011,10 @@ windowCase("window: every Tern palette command sits under the Plotroom group wit
 		local def = w.commandDef(id)
 		yes(def ~= nil, id .. " is registered")
 		eq(def.group, "Plotroom", id .. ": under the Plotroom group")
-		eq(string.find(def.title, "Plotroom:", 1, true), nil, id .. ": its title does not repeat the group")
+		yes(string.find(def.title, "Plotroom", 1, true) ~= nil, id .. ": its title names Plotroom")
 	end
-	eq(w.commandDef("open").title, "Open", "the entry point reads Plotroom › Open")
+	eq(w.commandDef("open").title, "Open Plotroom", "the entry point reads Open Plotroom")
+	eq(w.commandDef("open-url").title, "Open item by URL in Plotroom", "and Open item by URL in Plotroom")
 	same(w.commandDef("focus").keys, { "ctrl+alt+shift+q" }, "Go to Plotroom has a default key")
 	same(w.commandDef("now").keys, { "ctrl+alt+shift+i" }, "and Show what needs you (Now)")
 	same(w.commandDef("agents-waiting").keys, { "ctrl+alt+shift+a" }, "and Go to the first agent that needs input")

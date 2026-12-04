@@ -14,8 +14,8 @@ local prompts = require("./prompts")
 -- Every palette command's title by id, for the usage report (flows.setup).
 local TITLES: { [string]: string } = {}
 
--- tern.command, counting each run in this machine's usage as "palette:<id>". Every row sits under Tern's palette group
--- Plotroom, so titles carry no "Plotroom: " prefix.
+-- tern.command, counting each run in this machine's usage as "palette:<id>". Tern's palette shows and searches the
+-- title alone, so every title names Plotroom ("Open Plotroom", "Open item by URL in Plotroom").
 local function command(def: CommandDef)
 	TITLES[def.id] = def.title
 	local run = def.run
@@ -388,7 +388,7 @@ end)
 
 command({
 	id = "agents-waiting",
-	title = "Go to the first agent that needs input",
+	title = "Go to the first Plotroom agent that needs input",
 	keys = { "ctrl+alt+shift+a" },
 	icon = "merge",
 	available = function(_cx: WindowCx): boolean
@@ -399,7 +399,7 @@ command({
 
 command({
 	id = "now",
-	title = "Show what needs you (Now)",
+	title = "Show what needs you in Plotroom (Now)",
 	keys = { "ctrl+alt+shift+i" },
 	icon = "inbox",
 	available = function(_cx: WindowCx): boolean
@@ -2198,7 +2198,7 @@ tern.files.button({
 
 command({
 	id = "open",
-	title = "Open",
+	title = "Open Plotroom",
 	icon = "merge",
 	run = launch,
 })
@@ -2447,7 +2447,7 @@ end)
 
 command({
 	id = "open-selected",
-	title = "Open the selected PR or issue in Browser",
+	title = "Open the PR or issue selected in Plotroom in Browser",
 	icon = "merge",
 	available = hidden,
 	run = function(cx: WindowCx)
@@ -2457,7 +2457,7 @@ command({
 
 command({
 	id = "worktree-selected",
-	title = "Open the selected PR or issue in a worktree",
+	title = "Open the PR or issue selected in Plotroom in a worktree",
 	icon = "merge",
 	available = hidden,
 	run = function(cx: WindowCx)
@@ -2467,7 +2467,7 @@ command({
 
 command({
 	id = "goto-selected",
-	title = "Go to the selected PR or issue's tab",
+	title = "Go to the tab of the PR or issue selected in Plotroom",
 	icon = "merge",
 	available = hidden,
 	run = function(cx: WindowCx)
@@ -2477,7 +2477,7 @@ command({
 
 command({
 	id = "agent-selected",
-	title = "Run an agent on the selected PR or issue",
+	title = "Run an agent on the PR or issue selected in Plotroom",
 	icon = "merge",
 	available = hidden,
 	run = function(cx: WindowCx)
@@ -2488,7 +2488,7 @@ command({
 if tern.getenv("PLOTROOM_SELFTEST") == "1" then
 	tern.command({
 		id = "selftest",
-		title = "Self-test",
+		title = "Plotroom self-test",
 		group = "Plotroom",
 		run = function(cx: WindowCx)
 			require("./tests/check").run()
@@ -2497,7 +2497,7 @@ if tern.getenv("PLOTROOM_SELFTEST") == "1" then
 	})
 	tern.command({
 		id = "smoke",
-		title = "Worktree smoke",
+		title = "Plotroom worktree smoke",
 		group = "Plotroom",
 		run = function(cx: WindowCx)
 			require("./tests/runtime").run(cx)
@@ -2507,7 +2507,7 @@ if tern.getenv("PLOTROOM_SELFTEST") == "1" then
 	-- agent's opens one), so the agent's turn can end while another tab is focused.
 	tern.command({
 		id = "review-smoke",
-		title = "Draft review smoke",
+		title = "Plotroom Draft review smoke",
 		group = "Plotroom",
 		run = function(cx: WindowCx)
 			for _, p in cx.session:panes() do

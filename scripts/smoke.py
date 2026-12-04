@@ -1711,17 +1711,17 @@ def sc_workflow(s: Smoke) -> None:
     s.eq("the palette left the selection alone", chosen, s.selection())
     s.eq("and its preview", True, s.previewing())
     # Tern's own palette, with this Plotroom block focused, lists only the entry points and cross-pane commands (and the selftest-only trio this run sets),
-    # every one under the Plotroom group heading with no "Plotroom:" prefix, a default key shown beside its row (Go to Plotroom's ⌃⌥⇧Q row is not listed);
+    # every one under the Plotroom group heading with Plotroom in its title, a default key shown beside its row (Go to Plotroom's ⌃⌥⇧Q row is not listed);
     # the `plugins run` calls below (snooze, toggle-snoozed, sort) prove an unlisted command still runs by its action name.
     s.ctl_ok("palette")
-    s.wait_until("Tern's palette has the Plotroom group", lambda: "Open" in s.palette_group("Plotroom"))
+    s.wait_until("Tern's palette has the Plotroom group", lambda: "Open Plotroom" in s.palette_group("Plotroom"))
     time.sleep(0.5)
     s.shot("tern-palette")
     group = s.palette_group("Plotroom")
     s.eq("Tern's palette lists only Open, Open item by URL and Message an agent (and, while something needs you, Now), under the Plotroom group",
-         ["Draft review smoke", "Message an agent with the selection…", "Open", "Open item by URL", "Self-test", "Worktree smoke"],
-         sorted(t for t in group if not t.startswith("Show what needs you")))
-    s.eq("Now's row, when listed, shows its default key", [], [t for t in group if t.startswith("Show what needs you") and t != "Show what needs you (Now) ⌃ ⌥ ⇧ I"])
+         ["Message a Plotroom agent with the selection…", "Open Plotroom", "Open item by URL in Plotroom", "Plotroom Draft review smoke", "Plotroom self-test", "Plotroom worktree smoke"],
+         sorted(t for t in group if not t.startswith("Show what needs you in Plotroom")))
+    s.eq("Now's row, when listed, shows its default key", [], [t for t in group if t.startswith("Show what needs you in Plotroom") and t != "Show what needs you in Plotroom (Now) ⌃ ⌥ ⇧ I"])
     s.ctl_ok("key", "Escape")
     s.wait_until("Tern's palette is closed", lambda: not s.palette_rows())
     s.eq("Tern's palette left the selection alone", chosen, s.selection())
