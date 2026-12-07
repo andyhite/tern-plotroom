@@ -863,6 +863,9 @@ local function newWorld(instantiate: Loader, context: string): World
 			end,
 		},
 		sessions = {
+			current = function(_self: any): any
+				return { id = win.current or 1 }
+			end,
 			switch = function(_self: any, id: number)
 				table.insert(win.switches, id)
 				win.current = id
@@ -1016,6 +1019,7 @@ local function newWorld(instantiate: Loader, context: string): World
 				local beside = if opts.how == "split" and win.focused and win.panes[win.focused] then win.panes[win.focused].tab else nil
 				local pane = addPane({ cwd = opts.cwd }, beside)
 				win.agentStates[pane] = "working"
+				win.focused = pane -- as Tern: a started agent is shown
 				return pane
 			end,
 			list = function(_self: any): any

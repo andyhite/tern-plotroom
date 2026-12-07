@@ -777,8 +777,28 @@ local function forkLink(cx: WindowCx, pane: number, token: string)
 	f.go(cx)
 end
 
+-- Runs `fn`, then shows again the session and pane that were shown before it, so what `fn` opens (an action's agent,
+-- its setup shell) starts in the background. ponytail: cx.agents:start has no reveal option, so its tab or split is
+-- shown for a moment and then left; pass focus = false there once Tern takes one.
+local function background(cx: WindowCx, fn: () -> ())
+	local ok, shown = pcall(function()
+		return cx.sessions:current().id
+	end)
+	local was = cx.session:focused()
+	fn()
+	pcall(function()
+		if ok then
+			cx.sessions:switch(shown)
+		end
+		if was and cx.session:pane(was) then
+			cx.layout:focus(was)
+		end
+	end)
+end
+
 -- Starts an agent at `r.path` with `prompt` and the fixed end-of-run report contract (prompts.REPORT) after it, as
--- agentCommand says (omp with Plotroom's extension, the prompt's model and effort). `split`: as a block beside the queue (pane `pane`), in its tab,
+-- agentCommand says (omp with Plotroom's extension, the prompt's model and effort), in the background: what was shown
+-- stays shown. `split`: as a block beside the queue (pane `pane`), in its tab,
 -- where `placement` puts it. Else `join` (a worktree): in the target's open tab when there is one (where `placement`
 -- puts it there), else in a new tab. Not `join` (the main checkout): a new tab. A new worktree's setup commands run first in a shell
 -- tab, which a `join` agent joins, and the agent starts once the shell reports them finished (its pane's `running`
@@ -838,12 +858,14 @@ local function finishAgent(cx: WindowCx, pane: number, t: Target, r: Ready, prom
 		cx:toast("success", if join then "Worktree ready" else "Checkout ready", path .. " (the source pane closed, so no agent was started)")
 		return done(false, cx)
 	end
-	cx.sessions:switch(session)
 	local setup = if join then r.setup else nil
 	labelTab(r, t)
 	local shell: number? = nil
 	if setup then
-		shell = cx.layout:new_tab({ cwd = path })
+		background(cx, function()
+			cx.sessions:switch(session)
+			shell = cx.layout:new_tab({ cwd = path }, { focus = false })
+		end)
 		if shell then
 			cx:run(shell, setup .. "\r")
 			nameTab(cx, shell, t)
@@ -855,7 +877,7 @@ local function finishAgent(cx: WindowCx, pane: number, t: Target, r: Ready, prom
 			cx:toast("error", "Setup did not run for " .. t.label, "Its tab did not open.")
 		end
 	end
-	local function start(): boolean
+	local function launch(): boolean
 		-- A check run also gets the fixed check contract, naming the run it checks; the end-of-run contract stays last.
 		local contract = (if job.check then prompts.checkBlock(job.check.action, job.check.commit) .. "\n\n" else "") .. prompts.REPORT
 		-- The agent is born in its place's tab, in that tab's session, read now: during the setup wait the user may have
@@ -903,18 +925,18 @@ local function finishAgent(cx: WindowCx, pane: number, t: Target, r: Ready, prom
 		flows.recordAgent(cx, pane, string.lower(t.repo) .. "#" .. t.ref, agent, chain, info)
 		if beside then
 			if target and side then
-				cx.layout:move(agent, target, side) -- refused, it stays where it split the queue
+				cx.layout:move(agent, target, side, { focus = false }) -- refused, it stays where it split the queue
 			end
 			cx:toast("success", "Agent started beside the queue for " .. t.label, named)
 			return true
 		end
 		if home then
 			if target and side then
-				cx.layout:move(agent, target, side) -- refused, it stays where it split `target`
+				cx.layout:move(agent, target, side, { focus = false }) -- refused, it stays where it split `target`
 			end
 			local moved: boolean, why: string? = true, nil
 			if cx.session:tab_of(agent) ~= home then
-				moved, why = cx.layout:move_to_tab(agent, home)
+				moved, why = cx.layout:move_to_tab(agent, home, { focus = false })
 			end
 			if moved then
 				cx:toast("success", "Agent started in the tab of " .. t.label, named)
@@ -933,6 +955,13 @@ local function finishAgent(cx: WindowCx, pane: number, t: Target, r: Ready, prom
 		end
 		cx:toast("success", "Agent started for " .. t.label, named)
 		return true
+	end
+	local function start(): boolean
+		local started = false
+		background(cx, function()
+			started = launch()
+		end)
+		return started
 	end
 	if not shell then
 		return done(start(), cx)

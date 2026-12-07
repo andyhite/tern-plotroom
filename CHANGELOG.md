@@ -8,6 +8,7 @@ All notable changes to Plotroom are recorded here. The format is modelled on [Ke
 - **Snooze for a week** and **Snooze for a month** in Commands › Triage hide an item until 08:00 that many days or months on, or until it changes. A snooze past the coming week shows its date, not only its weekday.
 
 ### Changed
+- An action's agent, and a new worktree's setup tab, open in the background: the tab and pane you were on stay shown and focused. **Go to agent** takes you there.
 - Migrating from the separate Issues block: there is no *Open Issues* command; Plotroom › Open is the one entry point and shows issue views too. Tern cannot convert a pane, so close a pane of the old Issues block and open Plotroom once; a pane of the old PR block reopens as it was, and saved views and prompts are untouched. docs/reference.md Setup reordered (xvc8).
 - Every Plotroom command in Tern's palette names Plotroom in its title (**Open Plotroom**, **Open item by URL in Plotroom**, **Message a Plotroom agent with the selection…**), so a row shows which plugin it belongs to and typing "Plotroom" finds them.
 

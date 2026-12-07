@@ -1084,7 +1084,7 @@ windowCase("window: a fork PR's new worktree runs no setup commands and says so"
 	has(w.toasts[#w.toasts].sub, "setup skipped: fork PR", "the toast says why")
 end)
 
-windowCase("window: an agent on a new worktree starts in its setup shell's tab and session, wherever the user went during setup, and the shell closes", function(w: World)
+windowCase("window: an agent on a new worktree starts in its setup shell's tab and session, wherever the user went during setup, in the background, and the shell closes", function(w: World)
 	local s, b = agentScene(w)
 	w.kv.put("setup-commands", { ["o/r"] = array({ "pnpm install" }) })
 	w.window.setup.ms = 5000
@@ -1114,7 +1114,9 @@ windowCase("window: an agent on a new worktree starts in its setup shell's tab a
 	w.advance(5500)
 	eq(w.window.agents[1].prompt, "go", "the agent starts once setup finished")
 	eq(w.window.panes[agent :: number].tab, shellTab, "in the setup shell's tab, not the tab or session the user is in")
-	eq(w.window.current, 1, "in that tab's session, on the worktree's host")
+	eq(w.window.switches[#w.window.switches - 1], 1, "in that tab's session, on the worktree's host")
+	eq(w.window.current, 2, "then the session the user is in shows again")
+	eq(w.window.focused, 60, "with their pane focused: the agent starts in the background")
 	same(w.window.closes, { shell }, "the setup shell closes, so the tab holds the agent only")
 	eq(w.toasts[#w.toasts].text, "Agent started in the tab of o/r#5", "the toast says where")
 end)

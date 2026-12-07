@@ -3041,7 +3041,8 @@ windowCase("window: an agent joins the tab working in its worktree, not a pane i
 	w.flush()
 	h.hx.compose(w, b, "go")
 	eq(w.toasts[#w.toasts].text, "Agent started for o/r#5", "no tab works in the worktree yet: the agent has a tab of its own")
-	eq(w.window.switches[#w.window.switches], 1, "in the session of the block")
+	eq(w.window.switches[#w.window.switches - 1], 1, "in the session of the block")
+	eq(w.window.focused, 1, "and the block stays focused: the agent starts in the background")
 	eq(w.window.panes[11].cwd, s.target, "that tab works in the worktree")
 	w.window.panes[11] = nil -- and is closed again
 	-- a pane inside the worktree
@@ -3051,7 +3052,7 @@ windowCase("window: an agent joins the tab working in its worktree, not a pane i
 	w.flush()
 	h.hx.compose(w, b, "go")
 	eq(w.toasts[#w.toasts].text, "Agent started in the tab of o/r#5", "a tab works in the worktree: the agent joins it")
-	eq(w.window.switches[#w.window.switches], 6, "in its session")
+	eq(w.window.switches[#w.window.switches - 1], 6, "in its session")
 	eq(w.window.panes[12].tab, 22, "the agent's pane moved into that tab")
 	eq(#w.window.agents, 2, "two agents started")
 end)
